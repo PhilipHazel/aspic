@@ -59,10 +59,7 @@ line; arc to start depth 10 via (20,20);   #19, 24
 line colour 1.2,0,0;                  #20
 box filled 2.3;                       #20
 line "a"/1.2;                         #20
-text "Unterminated string             #21
-;   # Terminate command to avoid other error when it looks for next string
-set abc "Unterminated string          #21 this will expect a semicolon
-;   # Terminate command to avoid other error when it looks for next string
+# 21 is unterminated string - hard error
 # For 22 see Test21 - needs to be first (no previous item)
 arc radius 10 depth 30;               #23
 # For 24 see above

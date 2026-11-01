@@ -169,16 +169,13 @@ box filled 2.3;                       #20
 Aspic: Grey level or RGB value must not be greater than 1.0
 line "a"/1.2;                         #20
             ^
-Aspic: Closing quote missing; string terminated at end of line
-text "Unterminated string             #21
-                                         ^
-Aspic: Closing quote missing; string terminated at end of line
-set abc "Unterminated string          #21 this will expect a semicolon
-                                                                      ^
 Aspic: "depth" or "via" for arc given without end point
 arc radius 10 depth 30;               #23
                       ^
 Aspic: Missing } after "${abc"
+box "${abc" ;                         #27
+          ^
+Aspic: Unknown variable "abc"
 box "${abc" ;                         #27
           ^
 Aspic: File name expected
@@ -223,3 +220,4 @@ line colour undefined;                #48
 Aspic: Command word expected - processing abandoned
 "command word expected";              #16 must be last because it is hard
  ^
+Aspic: No output generated

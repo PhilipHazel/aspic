@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: October 2026 */
+/* Last modified: November 2026 */
 
 /* This module contains miscellaneous functions that are called while the input
 is being read. */
@@ -186,8 +186,7 @@ for (s = raw, t = cooked; *s != 0; )
   if (left < 2)
     {
     /* LCOV_EXCL_START */
-    error_moan(26);
-    exit(EXIT_FAILURE);
+    error_moan(26);  /* Hard error */
     /* LCOV_EXCL_STOP */
     }
 
@@ -248,11 +247,7 @@ for (s = raw, t = cooked; *s != 0; )
     else
       {
       int len = Ustrlen(tn->value);
-      if (left < len + 1)
-        {
-        error_moan(25, name);
-        exit(EXIT_FAILURE);
-        }
+      if (left < len + 1) error_moan(25, name);  /* Hard error */
       Ustrcpy(t, tn->value);
       t += len;
       left -= len;
@@ -391,8 +386,7 @@ else while (!endfile)
         in_raw[INPUT_LINESIZE - 1] != '\n')
       {
       reading = FALSE;      /* Stops it trying to reflect the line */
-      error_moan(35, INPUT_LINESIZE - 1);
-      exit(EXIT_FAILURE);   /* Best not try to continue */
+      error_moan(35, INPUT_LINESIZE - 1);  /* Hard error */
       }
     /* LCOV_EXCL_STOP */
     if (no_variables) Ustrcpy(in_line, in_raw); else subs_vars(in_raw, in_line);
@@ -596,7 +590,7 @@ if (!wordread)
   nextsigch();
   while (isalpha((int)in_line[chptr]) || isdigit((int)in_line[chptr]))
     {
-    if (n > WORD_SIZE - 2) { error_moan(36); exit(EXIT_FAILURE); }
+    if (n > WORD_SIZE - 2) error_moan(36); /* Hard error */
     word[n++] = in_line[chptr++];
     }
   word[n] = 0;

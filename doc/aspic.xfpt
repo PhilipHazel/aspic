@@ -87,12 +87,12 @@
 <bookinfo>
 <title>Aspic: A Line-Art Processor</title>
 <titleabbrev>Aspic</titleabbrev>
-<date>25 October 2026</date>
+<date>01 November 2026</date>
 <author><firstname>Philip</firstname><surname>Hazel</surname></author>
 <authorinitials>PH</authorinitials>
 <revhistory><revision>
   <revnumber>2.01</revnumber>
-  <date>25 October 2026</date>
+  <date>01 November 2026</date>
   <authorinitials>PH</authorinitials>
 </revision></revhistory>
 <copyright><year>2026</year><holder>University of Cambridge</holder></copyright>
@@ -389,7 +389,7 @@ If &*c1*& or &*c2*& is used with &*cs*&, the result is cumulative.
 If the &*wavy*& option is given, the default position of the second control
 point is moved to the opposite side of the curve.
 .pic 52
-Because a curve's shape can be so varied, the default position for any 
+Because a curve's shape can be so varied, the default position for any
 associated text is the middle of the line joining the end points.
 
 Aspic pictures are best specified as a sequence of shapes whose positions are
@@ -687,18 +687,24 @@ be obtained by passing variables as arguments to macro calls.
 
 Macros are called by using their names as command names. A macro body may
 contain calls to other macros, but recursion is not allowed. Macros can be
-called with arguments, which are treated as character strings. White space is
-used to delimit macro arguments, unless they are enclosed in either single or
-double quotes. If double quotes are used, they are retained when the contents
-of an argument are substituted into the macro body.
+called with arguments, which are treated as character strings. Individual macro
+arguments are referenced in the macro body by items of the form &`&&1`&,
+&`&&2`&, etc. These references are replaced by the actual argument values each
+time the macro is called. If the character &`&&`& is required for another
+purpose in a macro body, it must be doubled.
 
-Individual macro arguments are referenced in the macro body by items of the
-form &`&&1`&, &`&&2`&, etc. These references are replaced by the actual
-argument values each time the macro is called. If the character &`&&`& is
-required for another purpose in a macro body, it must be doubled. There are two
-special sequences &`&&*`& and &`&&"`& which are replaced by multiple arguments,
-separated by white space. The first inserts all those arguments that do not
-start with a double quote and the second inserts all those arguments that do.
+Macro arguments can be delimited by white space, single quotes, or double
+quotes. When a macro argument is enclosed in single quotes, the quotes do not
+form part of the argument's value. If a single quote is required within the
+argument, it must be doubled. When a macro argument is enclosed in double
+quotes, they do form part of the argument's value, and any pairs of double
+quotes within the argument are retained so that the argument can be inserted as
+a valid string. For example:
+.pic 58 nospace
+There are two special sequences, &`&&*`& and &`&&"`&, that may appear in a
+macro body. Each may be replaced by multiple arguments, separated by white
+space. The first inserts all those arguments that do not start with a double
+quote and the second inserts all those arguments that do.
 
 If the special sequence &`&&$`& appears in a macro body, it is replaced
 throughout by a sequence number that is incremented for each macro call. This
@@ -791,7 +797,7 @@ A non-negative number, specifying a length (dimension).
 
 .section <vector>*
 A <&'vector'&> is two numbers separated by a comma and enclosed in
-parentheses, giving lengths in two dimensions. The numbers may be positive or 
+parentheses, giving lengths in two dimensions. The numbers may be positive or
 negative.
 
 .section <position>*
@@ -1319,7 +1325,7 @@ The options for &*curvearrow*& are the same as for &*curve*&, but without
 arrowhead), &*both*& (which specifies a double-headed arrow) and &*back*&
 (which specifies a backwards-pointing arrow). If neither &*both*& nor &*back*&
 is given, an arrowhead is drawn at the end of the curve. Arrowheads are drawn
-within the length of the curve with their central axis along the line joining 
+within the length of the curve with their central axis along the line joining
 the relevant end of the curve to its associated control point.
 
 

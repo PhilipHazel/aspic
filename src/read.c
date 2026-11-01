@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: October 2026 */
+/* Last modified: November 2026 */
 
 /* This module contains the code for reading the input, with the exception of
 commands for drawing objects (see rditem.c) and a number of common subroutines
@@ -465,7 +465,7 @@ if (isdigit(in_line[chptr]) || in_line[chptr] == '-')
   if (in_line[chptr] == ',') chptr++;
   while (isspace((int)in_line[chptr])) chptr++;
   c->blue = readnumber();
-  } 
+  }
 else readcolourname(c);
 }
 
@@ -651,9 +651,8 @@ for (;;)
     nextch();
     if (endfile)
       {
-      chptr = 0;   /* Make it reflect previous line */
-      error_moan(40, m->name);
-      exit(EXIT_FAILURE);
+      chptr = 0;                /* Make it reflect previous line */
+      error_moan(40, m->name);  /* Hard error */
       }
     }
   }
@@ -806,16 +805,62 @@ while (in_line[chptr] != ';' && in_line[chptr] != '|' && argcount < m->argcount)
   {
   mac_arg *arg;
   int length;
+  int dlength = 0;
   int p = chptr + 1;
-  uschar term1 = ' ';
-  uschar term2;
 
-  if (in_line[chptr] == '\"' || in_line[chptr] == '\'') term1 = in_line[chptr];
-  if (term1 == '\'') chptr++;
-  term2 = (uschar)((term1 == ' ')? ';' : term1);
+  /* For an argument in single quotes, exclude the quotes from the result, and
+  replace an internal pair of quotes by a single quote. */
 
-  while (in_line[p] != term1 && in_line[p] != term2 && in_line[p] != '\n') p++;
-  if (in_line[p] == '\"') p++;
+  if (in_line[chptr] == '\'')
+    {
+    chptr++;
+    for (;;)
+      {
+      if (in_line[p] == '\n')
+        {
+        chptr = p;       /* Point at end of line */
+        error_moan(21);  /* Hard error */
+        }
+      if (in_line[p] == '\'')
+        {
+        if (in_line[p+1] != '\'')
+          {
+          dlength = 1;
+          break;
+          }
+        memmove(in_line+p+1, in_line+p+2, Ustrlen(in_line+p+2));
+        }
+      p++;
+      }
+    }
+
+  /* For an argument in double quotes, include the quotes in the result, and
+  leave doubled internal quotes as they are. */
+
+  else if (in_line[chptr] == '\"')
+    {
+    for (;;)
+      {
+      if (in_line[p] == '\n')
+        {
+        chptr = p;       /* Point at end of line */
+        error_moan(21);  /* Hard error */
+        }
+      if (in_line[p] == '\"')
+        {
+        if (in_line[++p] != '\"') break;
+        }
+      p++;
+      }
+    }
+
+  /* The argument is not in quotes; semicolon, space, or newline terminates. */
+
+  else
+    {
+    while (in_line[p] != ' ' && in_line[p] != ';' && in_line[p] != '\n') p++;
+    if (in_line[p] == ';') dlength = 1;
+    }
 
   length = p - chptr;
   arg = getstore(length + 1 + offsetof(mac_arg, text));
@@ -826,14 +871,12 @@ while (in_line[chptr] != ';' && in_line[chptr] != '|' && argcount < m->argcount)
   Ustrncpy(arg->text, in_line+chptr, length);
   arg->text[length] = 0;
 
-  chptr += length;
-  if (in_line[chptr] == '\'') chptr++;
+  chptr += length + dlength;
   nextsigch();
   argcount++;
   }
 
 if (in_line[chptr] == '|') { nextch(); nextsigch(); }
-
 in_line_stack[mac_stack_ptr] = in_line;
 chptr_stack[mac_stack_ptr] = chptr;
 mac_count_stack[mac_stack_ptr++] = macro_id;
@@ -935,8 +978,7 @@ for (;;)
     else
       {
       if (chptr == 0) chptr = 1;  /* Show this line, not previous */
-      error_moan(16);
-      exit(EXIT_FAILURE);   /* Give up */
+      error_moan(16);             /* Hard error */
       }
     }
 
@@ -1008,10 +1050,7 @@ for (;;)
          for (macro *mm = macactive; mm != NULL; mm = mm->previous)
            {
            if (Ustrcmp(mm->name, m->name) == 0)  /* Recursion detected */
-             {
-             error_moan(41);
-             exit(EXIT_FAILURE);
-             }
+             error_moan(41);  /* Hard error */
            }
          obey_macro(m);
          break;

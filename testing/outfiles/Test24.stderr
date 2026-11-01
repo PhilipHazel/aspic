@@ -1,6 +1,4 @@
-Aspic: Closing quote missing; string terminated at end of line
+Aspic: Closing quote missing - processing abandoned
 macro B { box "B&$; A; };
                           ^
-Aspic: End of file while reading macro "B" - processing abandoned
-box;
-     ^
+Aspic: No output generated

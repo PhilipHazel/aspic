@@ -1,0 +1,2 @@
+macro argdem text &1 &2 "&3" "&4";
+argdem "A  B" "C  ""D""" E/F 'G  ''H''';

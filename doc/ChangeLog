@@ -44,6 +44,12 @@ negative.
 
 14. Add support for arrows to Bezier curves (the curvearrow command).
 
+15. Add support for including the terminator (single or double quote) within 
+quoted macro arguments.
+
+16. Make missing string terminator into a hard error because it otherwise tends 
+to cause nonsense error messages.
+
 
 Version 2.00  15 October 2022
 -----------------------------

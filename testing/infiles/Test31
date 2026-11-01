@@ -1,0 +1,4 @@
+boundingbox 10;
+macro test { line down &1 "&2"; };
+test "quoted" unquoted; test "qu""o'ted" 'single quoted';
+test """quoted""" 'it''s quoted'; test ""'sec''';

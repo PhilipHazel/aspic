@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: October 2026 */
+/* Last modified: November 2026 */
 
 /* ASPIC is an Amazingly Simple PICture composing program. It reads a
 description of a line-art picture, and outputs commands for another program to
@@ -92,6 +92,8 @@ static int error_count = 0;
 *                Error messages                  *
 *************************************************/
 
+/* Those ending with "processing abandoned" are user hard errors. */
+
 static uschar *error_messages[] = {
   US"Unrecognized command line option \"%s\"",              /* 0 */
   US"Failed to open %s for %s: %s",                         /* 1 */
@@ -114,7 +116,7 @@ static uschar *error_messages[] = {
   US"No stacked environment to restore",                    /* 18 */
   US"Too many constraints for arc",                         /* 19 */
   US"Grey level or RGB value must not be greater than 1.0", /* 20 */
-  US"Closing quote missing; string terminated at end of line",  /* 21 */
+  US"Closing quote missing - processing abandoned",         /* 21 */
   US"No previous item to join to",                          /* 22 */
   US"\"depth\" or \"via\" for arc given without end point", /* 23 */
   US"An arc cannot be constructed using the given via point", /* 24 */
@@ -141,7 +143,7 @@ static uschar *error_messages[] = {
   US"Item \"%s\" is not the same type as the current item", /* 45 */
   US"No previous item exists",                              /* 46 */
   US"The shapefilled option is not allowed %s",             /* 47 */
-  US"Unrecognized colour name \"%s\"",                      /* 48 */ 
+  US"Unrecognized colour name \"%s\"",                      /* 48 */
   };
 
 #define ERROR_COUNT (sizeof(error_messages)/sizeof(char *))
@@ -159,7 +161,7 @@ Arguments:
   n            the error number
   ...          substitutions into the message
 
-Returns:       nothing
+Returns:       nothing; exits after a hard error
 */
 
 void
@@ -222,6 +224,17 @@ if (reading)
       }
     }
   }
+
+/* Hard errors all end in "processing abandoned". */
+
+if (Ustrcmp(error_messages[n] + Ustrlen(error_messages[n]) - 20,
+    "processing abandoned") == 0)
+  {
+  if (reading) fprintf(stderr, "Aspic: No output generated\n");
+  exit(EXIT_FAILURE);
+  }
+
+/* Stop runaways */
 
 if (++error_count > MAX_ERRORS)
   {
