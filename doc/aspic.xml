@@ -11,12 +11,12 @@
 <bookinfo>
 <title>Aspic: A Line-Art Processor</title>
 <titleabbrev>Aspic</titleabbrev>
-<date>01 November 2026</date>
+<date>04 November 2026</date>
 <author><firstname>Philip</firstname><surname>Hazel</surname></author>
 <authorinitials>PH</authorinitials>
 <revhistory><revision>
   <revnumber>2.01</revnumber>
-  <date>01 November 2026</date>
+  <date>04 November 2026</date>
   <authorinitials>PH</authorinitials>
 </revision></revhistory>
 <copyright><year>2026</year><holder>University of Cambridge</holder></copyright>
@@ -1304,12 +1304,12 @@ Unless explicitly stated to be an integer, a number may always be specified
 with an optional decimal point and fractional part. Negative numbers are
 preceded by a minus sign. Non-integer numbers are held in a fixed-point format
 to three decimal places. In the descriptions of the commands that follow, the
-types of value listed below are used. For those that are marked with an
-asterisk, a <emphasis>reference</emphasis> may be given instead of an actual value. How this
+types of value listed below are used. For all except &lt;<emphasis>boxpoint</emphasis>&gt; and
+&lt;<emphasis>label</emphasis>&gt;, a <emphasis>reference</emphasis> may be given instead of an actual value. How this
 works is described below.
 </para>
 <section>
-<title>&lt;angle&gt;*</title>
+<title>&lt;angle&gt;</title>
 <para>
 A non-negative number, specifying an angle in degrees.
 </para>
@@ -1323,24 +1323,24 @@ the respective sides of a box; the last four refer to the corners.
 </para>
 </section>
 <section id="SECTCOLOUR">
-<title>&lt;colour&gt;*</title>
+<title>&lt;colour&gt;</title>
 <para>
 Either the name of one of the built-in colours, or three numbers in the range
 0.0 to 1.0, separated by spaces and/or commas. They specify a colour by the
 amount of red, green, and blue, respectively, with 0.0 meaning none and 1.0 the
-maximum amount of each component. The built-in colour names are: black, brown,
-blue, cyan, green, grey, magenta, orange, pink, purple, red, violet, white, and
-yellow.
+maximum amount of each component. The built-in colour names are: black, blue,
+brown, cyan, green, grey, magenta, orange, pink, purple, red, violet, white,
+and yellow.
 </para>
 </section>
 <section>
-<title>&lt;greylevel&gt;*</title>
+<title>&lt;greylevel&gt;</title>
 <para>
 A number in the range 0.0 to 1.0, where 0.0 is black and 1.0 is white.
 </para>
 </section>
 <section>
-<title>&lt;integer&gt;*</title>
+<title>&lt;integer&gt;</title>
 <para>
 A positive or negative integer.
 </para>
@@ -1353,13 +1353,13 @@ is earlier in the input file.
 </para>
 </section>
 <section>
-<title>&lt;length&gt;*</title>
+<title>&lt;length&gt;</title>
 <para>
 A non-negative number, specifying a length (dimension).
 </para>
 </section>
 <section>
-<title>&lt;vector&gt;*</title>
+<title>&lt;vector&gt;</title>
 <para>
 A &lt;<emphasis>vector</emphasis>&gt; is two numbers separated by a comma and enclosed in
 parentheses, giving lengths in two dimensions. The numbers may be positive or
@@ -1367,7 +1367,7 @@ negative.
 </para>
 </section>
 <section>
-<title>&lt;position&gt;*</title>
+<title>&lt;position&gt;</title>
 <para>
 A &lt;<emphasis>position</emphasis>&gt; identifies a point in the plane. It is either an absolute
 position, specified as a pair of x-y coordinates, separated by a comma and
@@ -1378,28 +1378,29 @@ enclosed in parentheses, or a relative position, specified as follows:
 </literallayout>
 <para>
 where all but &lt;<emphasis>point</emphasis>&gt; are optional. The position is computed relative to
-the shape whose &lt;<emphasis>label</emphasis>&gt; is given, or if no &lt;<emphasis>label</emphasis>&gt; is mentioned,
-relative to the previous drawn shape.
+the item whose &lt;<emphasis>label</emphasis>&gt; is given, or if no &lt;<emphasis>label</emphasis>&gt; is mentioned,
+relative to the previous drawn item.
 </para>
 <itemizedlist>
 <listitem>
 <para>
-If the referenced shape is a box, circle, or ellipse, &lt;<emphasis>point</emphasis>&gt; must be a
+If the base item is a box, circle, or ellipse, &lt;<emphasis>point</emphasis>&gt; must be a
 &lt;<emphasis>boxpoint</emphasis>&gt;. The &#x2018;corner&#x2019; points of a circle or ellipse are the
 intersections of the shape with the diagonals of the bounding box.
 </para>
 </listitem>
 <listitem>
 <para>
-If the referenced shape is an arc, curve, or line, &lt;<emphasis>point</emphasis>&gt; is one of the
-words <emphasis>start, end</emphasis>, or <emphasis>middle</emphasis>. These refer to positions along the arc,
-curve, or line. In addition, for an arc, <emphasis>centre</emphasis>, meaning the centre of the
-circle of which the arc is part, may be specified.
+If the base item is an arc, curve, or line, &lt;<emphasis>point</emphasis>&gt; is one of the words
+<emphasis>start, end</emphasis>, or <emphasis>middle</emphasis>. These refer to positions along the arc, curve,
+or line. In addition, for an arc, <emphasis>centre</emphasis>, meaning the centre of the circle
+of which the arc is part, may be specified.
 </para>
 </listitem>
 <listitem>
 <para>
-If there is no referenced shape, this form of &lt;<emphasis>position</emphasis>&gt; causes an error.
+If no &lt;<emphasis>label</emphasis>&gt; is given and there is no previous item, this form of
+&lt;<emphasis>position</emphasis>&gt; causes an error.
 </para>
 </listitem>
 </itemizedlist>
@@ -1407,31 +1408,33 @@ If there is no referenced shape, this form of &lt;<emphasis>position</emphasis>&
 &lt;<emphasis>fraction</emphasis>&gt; is a number between 0.0 and 1.0, specified either as a decimal
 fraction (for example, 0.5) or as two numbers (usually, but not necessarily
 integers) separated by a slash (for example, 1/3). It specifies a position
-part-way along a line, arc, or curve.
-If &lt;<emphasis>fraction</emphasis>&gt; is present,
+part-way along a line, arc, or curve. For lines and arcs the position is
+exactly that fraction of the way along the drawn line. For B&egrave;zier
+curves, the fraction is used as the parameter value to compute a point on the
+line from the generating equations. For asymmetric curves this may not be the 
+same as the fractional distance along the line. When &lt;<emphasis>fraction</emphasis>&gt; is present,
 there are some additional constraints on &lt;<emphasis>point</emphasis>&gt;:
 </para>
 <itemizedlist>
 <listitem>
 <para>
-If the referenced object is closed, then &lt;<emphasis>point</emphasis>&gt; must be one of
-<emphasis>top, bottom, left</emphasis>, or <emphasis>right</emphasis>, and the line to which &lt;<emphasis>fraction</emphasis>&gt;
-refers is the appropriate side of the bounding box of the object. The fraction
-is measured from the left of horizontal lines, and from the bottom of vertical
-lines.
+If the base item is closed, then &lt;<emphasis>point</emphasis>&gt; must be one of <emphasis>top, bottom,
+left</emphasis>, or <emphasis>right</emphasis>, and the line to which &lt;<emphasis>fraction</emphasis>&gt; refers is the
+appropriate side of the bounding box of the object. The fraction is measured
+from the left of horizontal lines, and from the bottom of vertical lines.
 </para>
 </listitem>
 <listitem>
 <para>
-If the referenced object is not closed, then &lt;<emphasis>point</emphasis>&gt; must be <emphasis>start</emphasis> or
-<emphasis>end</emphasis> &ndash; the fraction is taken from that end of the line, arc, or curve.
+If the base item is not closed, then &lt;<emphasis>point</emphasis>&gt; must be <emphasis>start</emphasis> or <emphasis>end</emphasis>
+&ndash; the fraction is taken from that end of the line, arc, or curve.
 </para>
 </listitem>
 </itemizedlist>
 <para>
-In effect, the presence of &lt;<emphasis>fraction</emphasis>&gt; changes the meaning of <emphasis>top,
-bottom, left</emphasis>, or <emphasis>right</emphasis> as a &lt;<emphasis>point</emphasis>&gt;. With no &lt;<emphasis>fraction</emphasis>&gt;, these
-words refer to the midpoints of the respective sides of the bounding box; when
+In effect, the presence of &lt;<emphasis>fraction</emphasis>&gt; changes the meaning of <emphasis>top, bottom,
+left</emphasis>, or <emphasis>right</emphasis> as a &lt;<emphasis>point</emphasis>&gt;. With no &lt;<emphasis>fraction</emphasis>&gt;, these words
+refer to the midpoints of the respective sides of the bounding box; when
 &lt;<emphasis>fraction</emphasis>&gt; is present, they refer to the sides themselves.
 </para>
 <para>
@@ -1456,8 +1459,8 @@ end of line1
 <section id="SECTREFVAL">
 <title>Referenced values</title>
 <para>
-For those types of value marked with an asterisk above, instead of an actual
-value, a reference to a previous item can be given. There are two forms:
+Except for &lt;<emphasis>boxpoint</emphasis>&gt; and &lt;<emphasis>label</emphasis>&gt;, instead of an actual value, a
+reference to a previous item can be given. There are two forms:
 </para>
 <itemizedlist>
 <listitem>
@@ -1553,8 +1556,8 @@ Many of the commands have <emphasis role="bold">filled</emphasis> or <emphasis r
 shapes (<emphasis role="bold">box</emphasis>, <emphasis role="bold">circle</emphasis>, <emphasis role="bold">ellipse</emphasis>), <emphasis role="bold">filled</emphasis> specifies a colour with
 which to fill the shape. It can be followed by a built-in colour name, or three
 numbers to specify red, green, and blue components, or by a single number, to
-specify a grey level. For lines or arcs that start or end with arrowheads,
-<emphasis role="bold">filled</emphasis> specifies the colour with which the arrowhead is filled.
+specify a grey level. For lines, arcs, or curves that start or end with
+arrowheads, <emphasis role="bold">filled</emphasis> specifies the colour with which the arrowhead is filled.
 </para>
 <para>
 The <emphasis role="bold">shapefilled</emphasis> option also takes a colour name or one or three numbers as

@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: October 2026 */
+/* Last modified: November 2026 */
 
 /* General header file used by all modules */
 
@@ -23,7 +23,7 @@
 
 /* Miscellaneous defines */
 
-#define Version "2.01-DEV (26-September-2026)"
+#define Version "2.01 (04-November-2026)"
 
 #define UNSET INT_MAX          /* For unset parameters */
 #define MEMORY_CHUNKSIZE 4096

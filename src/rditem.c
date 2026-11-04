@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: October 2026 */
+/* Last modified: November 2026 */
 
 /* This module contains code for reading commands that define shapes. Each gets
 added to the item list. */
@@ -664,8 +664,8 @@ curve->cw = 0;
 curve->wavy = 0;
 
 curve->x0 = curve->y0 = curve->x1 = curve->y1 = UNSET;
-curve->cx1 = curve->cy1 = curve->cx2 = curve->cy2 = 0;
-curve->cxs = curve->cys = 0;
+curve->orig_cx1 = curve->orig_cy1 = curve->orig_cx2 = curve->orig_cy2 = 0;
+curve->orig_cxs = curve->orig_cys = 0;
 
 /* Read optional parameters and complain if any are mutually exclusive. */
 

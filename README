@@ -1,7 +1,7 @@
 The ASPIC program for processing line drawings
 ----------------------------------------------
 
-Copyright (c) 2022 University of Cambridge
+Copyright (c) 2026 University of Cambridge
 
 I hope that this version of the program will run without problems on all Unix 
 and Unix-like systems. It should just be a matter of typing
@@ -15,7 +15,7 @@ command arguments. However, the main documentation is provided only as a PDF
 file in the doc directory.
 
 Philip Hazel
-October 2022
+November 2026
 
 
 
