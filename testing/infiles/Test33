@@ -1,0 +1,9 @@
+# Buffer overflow test
+
+set L50 "12345678901234567890123456789012345678901234567890";
+
+# This line should exactly fill the buffer.
+#$L50$L50$L50$L50${L50}A&$
+
+# This line should overflow, causing a hard error.
+#$L50$L50$L50$L50${L50}AB&$

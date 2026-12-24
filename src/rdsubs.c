@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: November 2026 */
+/* Last modified: December 2026 */
 
 /* This module contains miscellaneous functions that are called while the input
 is being read. */
@@ -160,9 +160,9 @@ if (nextlabel != NULL)
 *        Substitute variables in a line          *
 *************************************************/
 
-/* The size of the output buffer is assumed to be INPUT_LINESIZE. We look
-for the special notation &$ that is used in Aspic macros, and do not treat
-that $ as introducing a variable.
+/* The size of the output buffer is INPUT_LINESIZE. We look for the special
+notation &$ that is used in Aspic macros, and do not treat that $ as
+introducing a variable.
 
 Arguments:
   raw        the raw input line
@@ -183,30 +183,49 @@ substituting = TRUE;   /* Errors to reflect raw line */
 
 for (s = raw, t = cooked; *s != 0; )
   {
-  if (left < 2)
-    {
-    /* LCOV_EXCL_START */
-    error_moan(26);  /* Hard error */
-    /* LCOV_EXCL_STOP */
-    }
+  /* Input text that is not a variable substitution can add at most 2
+  characters to the buffer. */
 
-  if (*s == '&')
+  if (*s != '$' || s[1] == '$')
     {
-    *t++ = *s++;
-    left--;
-    if (*s == '$' || *s == '&') { *t++ = *s++; left--; }
+    if (left < 2)
+      {
+      /* LCOV_EXCL_START */
+      subs_ptr = s - raw;   /* Offset for error message */
+      error_moan(26);       /* Hard error */
+      /* LCOV_EXCL_STOP */
+      }
+
+    /* & is always just copied; check also for && and &$ */
+
+    if (*s == '&')
+      {
+      *t++ = *s++;
+      left--;
+      if (*s == '$' || *s == '&')
+        {
+        *t++ = *s++;
+        left--;
+        }
+      }
+
+    /* Because of the test above, we now either have a non-$ or $$ */
+
+    else
+      {
+      *t++ = *s;
+      left--;
+      if (*s++ == '$')
+        {
+        s++;
+        left--;
+        }
+      }
+
     continue;
     }
 
-  if (*s != '$')   { *t++ = *s++; left--; continue; }
-
-  if (s[1] == '$')
-    {
-    *t++ = '$';
-    s += 2;
-    left--;
-    continue;
-    }
+  /* Handle a variable substitution */
 
   if (*(++s) == '{')
     {
@@ -247,7 +266,7 @@ for (s = raw, t = cooked; *s != 0; )
     else
       {
       int len = Ustrlen(tn->value);
-      if (left < len + 1) error_moan(25, name);  /* Hard error */
+      if (left < len) error_moan(25, name);  /* Hard error */
       Ustrcpy(t, tn->value);
       t += len;
       left -= len;
@@ -255,10 +274,42 @@ for (s = raw, t = cooked; *s != 0; )
     }
   }
 
+subs_ptr = s - raw;   /* Offset for errors */
+
+/* Aspic expects every input line to end with a newline, but the final line in
+a file may not. A completely empty line can never occur so we can always look
+back one character to check. */
+
+if (t[-1] != '\n')
+  {
+  if (--left < 0) error_moan(26);  /* Hard error */
+  *t++ = '\n';
+  }
+
+/* Terminate the line as a string */
+
+if (left <= 0) error_moan(26);  /* Hard error */
 *t = 0;
 substituting = FALSE;
 }
 
+
+
+/*************************************************
+* Handle overflow when inserting macro arguments *
+*************************************************/
+
+/* There is no return from this function. We copy the line into in_raw so that
+it can be reflected by the error_moan() function. */
+
+static void
+macro_flow_error(uschar *macro_line, uschar *where)
+{
+Ustrcpy(in_raw, macro_line);
+subs_ptr = where - macro_line;  /* Offset in line */
+substituting = TRUE;
+error_moan(49);   /* Hard error */
+}
 
 
 /*************************************************
@@ -299,6 +350,7 @@ if (macactive != NULL)
 
   else
     {
+    int left = INPUT_LINESIZE;
     uschar *t = in_line;
     uschar *f = (m->nextline)->text;
 
@@ -308,13 +360,19 @@ if (macactive != NULL)
         {
         if (f[1] == '&')
           {
+          if (left-- <= 0)
+            macro_flow_error((m->nextline)->text, f);  /* Hard error */
           *t++ = '&';
           f += 2;
           }
         else if (f[1] == '$')
           {
-          sprintf(CS t, "%d", macro_id);      /* Avoid ANSI use of sprintf() yield */
-          t += Ustrlen(t);                    /* 'cause other libraries are different */
+          char idbuff[16];
+          int len = sprintf(idbuff, "%d", macro_id);
+          if ((left -= len) < 0)
+            macro_flow_error((m->nextline)->text, f);  /* Hard error */
+          Ustrcpy(t, idbuff);
+          t += len;
           f += 2;
           }
         else if (f[1] == '*' || f[1] == '"')
@@ -323,14 +381,18 @@ if (macactive != NULL)
             {
             if ((ap->text[0] == '"') == (f[1] == '"'))
               {
+              int len = Ustrlen(ap->text);
+              if ((left -= len) < 1)
+                macro_flow_error((m->nextline)->text, f);  /* Hard error */
               Ustrcpy(t, ap->text);
-              t += Ustrlen(ap->text);
+              t += len;
               *t++ = ' ';
               }
             }
           f += 2;
           }
 
+        /* Not && or &$; must be &<digits> */
 
         else
           {
@@ -338,11 +400,29 @@ if (macactive != NULL)
 	  int n = 0;
           while (isdigit((int)*(++f))) n = n*10 + (*f) - '0';
           while (--n > 0 && ap != NULL) ap = ap->next;
-          if (ap != NULL) { Ustrcpy(t, ap->text); t += Ustrlen(ap->text); }
+          if (ap != NULL)
+            {
+            int len = Ustrlen(ap->text);
+            if ((left -= len) < 1)  /* Allow for strcpy() added zero */
+              macro_flow_error((m->nextline)->text, f);  /* Hard error */
+            Ustrcpy(t, ap->text);
+            t += len;
+            }
           }
         }
-      else *t++ = *f++;
+
+      /* Just a literal character */
+
+      else
+        {
+        if (left-- <= 0)
+          macro_flow_error((m->nextline)->text, f);  /* Hard error */
+        *t++ = *f++;
+        }
       }
+
+    if (left <= 0)
+      macro_flow_error((m->nextline)->text, f);  /* Hard error */
     *t = 0;
 
     chptr = 0;
@@ -386,12 +466,12 @@ else while (!endfile)
         in_raw[INPUT_LINESIZE - 1] != '\n')
       {
       reading = FALSE;      /* Stops it trying to reflect the line */
-      error_moan(35, INPUT_LINESIZE - 1);  /* Hard error */
+      error_moan(35, INPUT_LINESIZE - 1);  /* Hard error, line too long */
       }
     /* LCOV_EXCL_STOP */
     if (no_variables) Ustrcpy(in_line, in_raw); else subs_vars(in_raw, in_line);
     chptr = 0;
-    if (in_line[chptr] != '#') break;
+    if (in_line[chptr] != '#') break;  /* Loop to ignore a comment line */
     }
   }
 }

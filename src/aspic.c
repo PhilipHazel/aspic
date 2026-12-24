@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: November 2026 */
+/* Last modified: December 2026 */
 
 /* ASPIC is an Amazingly Simple PICture composing program. It reads a
 description of a line-art picture, and outputs commands for another program to
@@ -121,7 +121,7 @@ static uschar *error_messages[] = {
   US"\"depth\" or \"via\" for arc given without end point", /* 23 */
   US"An arc cannot be constructed using the given via point", /* 24 */
   US"Line too long while substituting \"%s\" - processing abandoned", /* 25 */
-  US"Line too long while substituting - processing abandoned",  /* 26 */
+  US"Line too long while substituting variables - processing abandoned", /* 26 */
   US"Missing } after \"${%s\"",                             /* 27 */
   US"Only one of -[e]ps or -svg is allowed",                /* 28 */
   US"File name expected",                                   /* 29 */
@@ -144,6 +144,7 @@ static uschar *error_messages[] = {
   US"No previous item exists",                              /* 46 */
   US"The shapefilled option is not allowed %s",             /* 47 */
   US"Unrecognized colour name \"%s\"",                      /* 48 */
+  US"Line too long while substituting macro arguments - processing abandoned", /* 49 */ 
   };
 
 #define ERROR_COUNT (sizeof(error_messages)/sizeof(char *))

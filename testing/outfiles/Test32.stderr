@@ -1,0 +1,4 @@
+Aspic: Line too long while substituting variables - processing abandoned
+#$L50$L50$L50$L50${L50}ABCD
+                           ^
+Aspic: No output generated

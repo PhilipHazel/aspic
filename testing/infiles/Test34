@@ -1,0 +1,7 @@
+# Buffer overflow test
+
+set L50 "12345678901234567890123456789012345678901234567890";
+
+# This line must not have a newline terminator. If this file is edited, make 
+# sure to remove any newline that gets add by the editor.
+#$L50$L50$L50$L50${L50}ABCD

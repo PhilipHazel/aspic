@@ -1,6 +1,16 @@
 Change Log for Aspic
 --------------------
 
+Version 2.02  xx-xxxxxx-xxxxx
+-----------------------------
+
+1. Added a number of checks for buffer overflow while inserting variables and
+macro arguments into input lines. The lack of these checks was reported by Deus
+Rex research team <research@deusrex.ai>. Some tests of the checks are also
+added.
+
+
+
 Version 2.01  04 November 2026
 ------------------------------
 
