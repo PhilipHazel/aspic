@@ -9,6 +9,8 @@ macro arguments into input lines. The lack of these checks was reported by Deus
 Rex research team <research@deusrex.ai>. Some tests of the checks are also
 added.
 
+2. Aspic was ignoring a macro call if it was the last line of the input file
+and its final argument was unquoted.
 
 
 Version 2.01  04 November 2026

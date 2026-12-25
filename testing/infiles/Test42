@@ -1,0 +1,3 @@
+# Test a bug fix for a macro call with unquoted argument at EOF.
+macro X text "&1";
+X 44;

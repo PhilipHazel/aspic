@@ -4,7 +4,7 @@
 
 /* Copyright (c) University of Cambridge 1991 - 2026 */
 /* Created: February 1991 */
-/* Last modified: November 2026 */
+/* Last modified: December 2026 */
 
 /* This module contains the code for reading the input, with the exception of
 commands for drawing objects (see rditem.c) and a number of common subroutines
@@ -797,7 +797,6 @@ int argcount = 0;
 macro *mm = getmacro();
 mac_arg **ap;
 memcpy(mm, m, sizeof(macro));
-
 mm->args = NULL;
 ap = &(mm->args);
 
@@ -854,12 +853,12 @@ while (in_line[chptr] != ';' && in_line[chptr] != '|' && argcount < m->argcount)
       }
     }
 
-  /* The argument is not in quotes; semicolon, space, or newline terminates. */
+  /* The argument is not in quotes. */
 
   else
     {
-    while (in_line[p] != ' ' && in_line[p] != ';' && in_line[p] != '\n') p++;
-    if (in_line[p] == ';') dlength = 1;
+    while (in_line[p] != ' ' && in_line[p] != ';' && in_line[p] != '\n' &&
+           in_line[p] != 0) p++;
     }
 
   length = p - chptr;
