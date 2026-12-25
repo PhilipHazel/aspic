@@ -382,7 +382,7 @@ if (macactive != NULL)
             if ((ap->text[0] == '"') == (f[1] == '"'))
               {
               int len = Ustrlen(ap->text);
-              if ((left -= len) < 1)
+              if ((left -= len + 1) < 0)
                 macro_flow_error((m->nextline)->text, f);  /* Hard error */
               Ustrcpy(t, ap->text);
               t += len;
