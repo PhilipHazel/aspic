@@ -87,12 +87,12 @@
 <bookinfo>
 <title>Aspic: A Line-Art Processor</title>
 <titleabbrev>Aspic</titleabbrev>
-<date>04 November 2026</date>
+<date>26 December 2026</date>
 <author><firstname>Philip</firstname><surname>Hazel</surname></author>
 <authorinitials>PH</authorinitials>
 <revhistory><revision>
-  <revnumber>2.01</revnumber>
-  <date>04 November 2026</date>
+  <revnumber>2.02</revnumber>
+  <date>26 December 2026</date>
   <authorinitials>PH</authorinitials>
 </revision></revhistory>
 <copyright><year>2026</year><holder>University of Cambridge</holder></copyright>
@@ -691,15 +691,17 @@ called with arguments, which are treated as character strings. Individual macro
 arguments are referenced in the macro body by items of the form &`&&1`&,
 &`&&2`&, etc. These references are replaced by the actual argument values each
 time the macro is called. If the character &`&&`& is required for another
-purpose in a macro body, it must be doubled.
+purpose in a macro body, it must be doubled. The number that follows &`&&`& can
+optionally be enclosed in braces (curly brackets). Braces are required if what
+follows is a digit.
 
-Macro arguments can be delimited by white space, single quotes, or double
-quotes. When a macro argument is enclosed in single quotes, the quotes do not
-form part of the argument's value. If a single quote is required within the
-argument, it must be doubled. When a macro argument is enclosed in double
-quotes, they do form part of the argument's value, and any pairs of double
-quotes within the argument are retained so that the argument can be inserted as
-a valid string. For example:
+The arguments of a macro call can be delimited by white space, single quotes,
+or double quotes. When a macro argument is enclosed in single quotes, the
+quotes do not form part of the argument's value. If a single quote is required
+within the argument, it must be doubled. When a macro argument is enclosed in
+double quotes, they do form part of the argument's value, and any pairs of
+double quotes within the argument are retained so that the argument can be
+inserted as a valid string. For example:
 .pic 58 nospace
 There are two special sequences, &`&&*`& and &`&&"`&, that may appear in a
 macro body. Each may be replaced by multiple arguments, separated by white
@@ -831,7 +833,7 @@ integers) separated by a slash (for example, 1/3). It specifies a position
 part-way along a line, arc, or curve. For lines and arcs the position is
 exactly that fraction of the way along the drawn line. For B&egrave;zier
 curves, the fraction is used as the parameter value to compute a point on the
-line from the generating equations. For asymmetric curves this may not be the 
+line from the generating equations. For asymmetric curves this may not be the
 same as the fractional distance along the line. When <&'fraction'&> is present,
 there are some additional constraints on <&'point'&>:
 .ilist

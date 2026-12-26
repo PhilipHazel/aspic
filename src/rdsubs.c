@@ -398,7 +398,17 @@ if (macactive != NULL)
           {
           mac_arg *ap = m->args;
 	  int n = 0;
+          BOOL delimited = FALSE;
+          if (f[1] == '{')
+            {
+            delimited = TRUE;
+            f++;
+            }
           while (isdigit((int)*(++f))) n = n*10 + (*f) - '0';
+          if (delimited)
+            {
+            if (*f != '}') error_moan(11, "}"); else f++;
+            }
           while (--n > 0 && ap != NULL) ap = ap->next;
           if (ap != NULL)
             {

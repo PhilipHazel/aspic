@@ -12,6 +12,8 @@ added.
 2. Aspic was ignoring a macro call if it was the last line of the input file
 and its final argument was unquoted.
 
+3. Allow references to macro arguments to be enclosed in braces.
+
 
 Version 2.01  04 November 2026
 ------------------------------

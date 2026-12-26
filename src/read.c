@@ -598,8 +598,13 @@ while (*s != 0)
     else
       {
       int m = 0;
-      s--;
+      BOOL delimited = FALSE;
+      if (*s == '{') delimited = TRUE; else s--;
       while (isdigit((int)*(++s))) m = m*10 + (*s) - '0';
+      if (delimited)
+        {
+        if (*s != '}') error_moan(11, "}"); else s++;
+        }
       if (m > n) n = m;
       }
     }
