@@ -339,11 +339,12 @@ if (macactive != NULL)
   if (m->nextline == NULL)
     {
     macactive = m->previous;
-    freemacro(m);
     free_in_line(in_line);
     in_line = in_line_stack[--mac_stack_ptr];
     chptr = chptr_stack[mac_stack_ptr];
     macro_id = mac_count_stack[mac_stack_ptr];
+    if (in_line[chptr] != ';') error_moan(3, m->name);
+    freemacro(m);
     }
 
   /* Get the next line from an active macro, substituting arguments. */

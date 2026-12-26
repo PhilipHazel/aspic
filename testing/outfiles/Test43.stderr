@@ -1,0 +1,7 @@
+Aspic: Semicolon expected (unexpected text follows "X" command)
+X TTT;
+  ^
+Aspic: Semicolon expected (unexpected text follows "X" command)
+X
+  ^
+Aspic: No output generated

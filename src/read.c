@@ -147,7 +147,7 @@ if (word[0] == 0) { error_moan(29); return; }
 /* Need this check here so we know the command is complete before doing the
 include because afterwards carries on with this line. */
 
-if (in_line[chptr] != ';') error_moan(3);
+if (in_line[chptr] != ';') error_moan(3, "include");
 
 nf = fopen(CS word, "r");
 if (nf == NULL)
@@ -1056,19 +1056,31 @@ for (;;)
            if (Ustrcmp(mm->name, m->name) == 0)  /* Recursion detected */
              error_moan(41);  /* Hard error */
            }
+
+         /* Set up the macro content to be read as subsequent input. If endfile
+         is true afterwards, it means that the end of file was reached while
+         reading macro arguments. */
+
          obey_macro(m);
+         if (endfile) error_moan(3, m->name);  /* Missing semicolon error */
          break;
          }
        m = m->previous;
        }
-     if (m == NULL) { error_moan(2, word); continue; }
+
+     if (m == NULL)
+       {
+       error_moan(2, word);
+       continue;
+       }
      }
 
     /* Was built-in; check terminator */
 
-    else
+    else if (in_line[chptr++] != ';')
       {
-      if (in_line[chptr++] != ';') { error_moan(3); continue; }
+      error_moan(3, cmdtab[i].name);
+      continue;
       }
 
     /* If a non-macro command was labelled, but the label hasn't been used up,

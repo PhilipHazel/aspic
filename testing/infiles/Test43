@@ -1,0 +1,3 @@
+macro X { box; };
+X TTT;
+X

@@ -98,7 +98,7 @@ static uschar *error_messages[] = {
   US"Unrecognized command line option \"%s\"",              /* 0 */
   US"Failed to open %s for %s: %s",                         /* 1 */
   US"Unknown aspic command \"%s\"",                         /* 2 */
-  US"Semicolon expected (unexpected text follows command)", /* 3 */
+  US"Semicolon expected (unexpected text follows \"%s\" command)", /* 3 */
   US"Font %d has not been bound",                           /* 4 */
   US"Font number must be greater than 0",                   /* 5 */
   US"Unknown%s variable \"%s\"",                            /* 6 */

@@ -10,9 +10,11 @@ Rex research team <research@deusrex.ai>. Some tests of the checks are also
 added.
 
 2. Aspic was ignoring a macro call if it was the last line of the input file
-and its final argument was unquoted.
+and its final argument was unquoted or if there were no arguments.
 
 3. Allow references to macro arguments to be enclosed in braces.
+
+4. Improve error messages for missing semicolons.
 
 
 Version 2.01  04 November 2026
